@@ -1,0 +1,13 @@
+fitur,model,acc_train,acc_test,acc_cv5
+Warna (9 fitur),KNN,0.7483,0.5676,0.5646
+Warna (9 fitur),SVM,0.9048,0.6757,0.6459
+Warna (9 fitur),Random Forest,1.0,0.7297,0.6033
+Warna (9 fitur),Decision Tree,1.0,0.5946,0.5872
+Tekstur GLCM (5 fitur),KNN,0.7959,0.5405,0.6087
+Tekstur GLCM (5 fitur),SVM,0.7823,0.5676,0.5925
+Tekstur GLCM (5 fitur),Random Forest,1.0,0.5405,0.6033
+Tekstur GLCM (5 fitur),Decision Tree,1.0,0.5676,0.5917
+Semua (14 fitur),KNN,0.8163,0.6486,0.6086
+Semua (14 fitur),SVM,0.932,0.7027,0.7284
+Semua (14 fitur),Random Forest,1.0,0.7568,0.6739
+Semua (14 fitur),Decision Tree,1.0,0.5135,0.5818

@@ -1,0 +1,5 @@
+tahap,lama_total,lama_rapi,lama_berantakan,baru_total,baru_rapi,baru_berantakan,tambah_total
+Foto asli,194,97,97,351,159,192,157
+Setelah dedup,184,91,93,337,152,185,153
+Data TRAINING (80%),147,73,74,269,121,148,122
+Data TESTING (20%),37,18,19,68,31,37,31
