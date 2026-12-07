@@ -1772,63 +1772,6 @@ weighted avg     0.8765    0.8750    0.8749        64
 </tbody>
 </table>
 </div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ===== CEK BOBOT VOTING (hanya tampil di layar, tidak menyimpan apa pun) =====</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_predict</span>
-
-<span class="n">kelas</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">ytr</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>     <span class="c1"># urutan kolom probabilitas: [&#39;berantakan&#39;, &#39;rapi&#39;]</span>
-
-<span class="n">svm</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">SVC</span><span class="p">(</span><span class="n">kernel</span><span class="o">=</span><span class="s2">&quot;rbf&quot;</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">probability</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">))</span>
-<span class="n">rf</span>  <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
-<span class="n">gb</span>  <span class="o">=</span> <span class="n">GradientBoostingClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
-
-<span class="c1"># 1) Probabilitas tiap model dari cross-validation, HANYA di data train</span>
-<span class="n">oof</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">nama</span><span class="p">,</span> <span class="n">mdl</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;svm&quot;</span><span class="p">,</span> <span class="n">svm</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;rf&quot;</span><span class="p">,</span> <span class="n">rf</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;gb&quot;</span><span class="p">,</span> <span class="n">gb</span><span class="p">)]:</span>
-    <span class="n">oof</span><span class="p">[</span><span class="n">nama</span><span class="p">]</span> <span class="o">=</span> <span class="n">cross_val_predict</span><span class="p">(</span><span class="n">mdl</span><span class="p">,</span> <span class="n">Xtr</span><span class="p">,</span> <span class="n">ytr</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">skf</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;predict_proba&quot;</span><span class="p">)</span>
-
-<span class="c1"># 2) Coba semua kombinasi bobot 1 sampai 4, hitung akurasinya</span>
-<span class="n">hasil</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">product</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
-    <span class="n">proba</span> <span class="o">=</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">oof</span><span class="p">[</span><span class="s2">&quot;svm&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">oof</span><span class="p">[</span><span class="s2">&quot;rf&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">w</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="n">oof</span><span class="p">[</span><span class="s2">&quot;gb&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
-    <span class="n">pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">kelas</span><span class="p">)[</span><span class="n">proba</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
-    <span class="n">hasil</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">w</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">accuracy_score</span><span class="p">(</span><span class="n">ytr</span><span class="p">,</span> <span class="n">pred</span><span class="p">),</span> <span class="mi">4</span><span class="p">)))</span>
-
-<span class="n">hasil</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="o">-</span><span class="n">t</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;10 bobot terbaik (SVM, RF, GB) -&gt; akurasi CV di data train:&quot;</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">acc</span> <span class="ow">in</span> <span class="n">hasil</span><span class="p">[:</span><span class="mi">10</span><span class="p">]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">  -&gt;  </span><span class="si">{</span><span class="n">acc</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Pembanding:&quot;</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">acc</span> <span class="ow">in</span> <span class="n">hasil</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">  -&gt;  </span><span class="si">{</span><span class="n">acc</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>10 bobot terbaik (SVM, RF, GB) -&gt; akurasi CV di data train:
-  (3, 2, 1)  -&gt;  0.7695
-  (4, 3, 1)  -&gt;  0.7695
-  (4, 2, 1)  -&gt;  0.7656
-  (4, 4, 1)  -&gt;  0.7656
-  (2, 3, 1)  -&gt;  0.7617
-  (3, 1, 1)  -&gt;  0.7617
-  (3, 3, 1)  -&gt;  0.7617
-  (3, 4, 1)  -&gt;  0.7617
-  (4, 1, 2)  -&gt;  0.7617
-  (1, 3, 1)  -&gt;  0.7578
-
-Pembanding:
-  (2, 1, 1)  -&gt;  0.7539
-  (1, 1, 1)  -&gt;  0.7461
-</pre></div>
-</div>
-</div>
-</div>
 </section>
 </section>
 </section>
